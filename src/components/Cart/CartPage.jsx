@@ -1,4 +1,4 @@
-import { memo, useContext, useMemo } from "react";
+import { use } from "react";
 import { toast } from "react-toastify";
 
 import "./CartPage.css";
@@ -10,17 +10,16 @@ import CartContext from "../../contexts/CartContext";
 import { checkoutAPI } from "../../Services/orderServices";
 
 const CartPage = () => {
-  const user = useContext(UserContext);
-  const { cart, removeFromCart, updateCart, dispatchCart } =
-    useContext(CartContext);
+  const user = use(UserContext);
+  const { cart, removeFromCart, updateCart, dispatchCart } = use(CartContext);
 
-  const subTotal = useMemo(() => {
+  const subTotal = () => {
     let total = 0;
     cart.forEach((item) => {
       total += item.product.price * item.quantity;
     });
     return total;
-  }, [cart]);
+  };
 
   const checkout = () => {
     const oldCart = [...cart];
@@ -81,7 +80,7 @@ const CartPage = () => {
         <tbody>
           <tr>
             <td>Subtotal</td>
-            <td>${subTotal}</td>
+            <td>${subTotal()}</td>
           </tr>
           <tr>
             <td>Shipping Charge</td>
@@ -89,7 +88,7 @@ const CartPage = () => {
           </tr>
           <tr className="cart_bill_final">
             <td>Final Total</td>
-            <td>${subTotal + 5}</td>
+            <td>${subTotal() + 5}</td>
           </tr>
         </tbody>
       </table>
@@ -100,4 +99,4 @@ const CartPage = () => {
   );
 };
 
-export default memo(CartPage);
+export default CartPage;

@@ -1,5 +1,6 @@
-import { useContext, useEffect, useState } from "react";
+import { use, useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 
 import "./Navbar.css";
 import rocket from "../../assets/rocket.png";
@@ -17,9 +18,14 @@ const Navbar = () => {
   const [search, setSearch] = useState("");
   const [suggestions, setSuggestions] = useState([]);
   const [selectedItem, setSelectedItem] = useState(-1);
-  const user = useContext(UserContext);
-  const { cart } = useContext(CartContext);
+  const user = use(UserContext);
   const navigate = useNavigate();
+
+  let cartArray = [];
+  if (user) {
+    const { cart } = use(CartContext);
+    cartArray = cart;
+  }
 
   const handleSearchChange = (e) => {
     const value = e.target.value;
@@ -88,7 +94,12 @@ const Navbar = () => {
   }, [search]);
 
   return (
-    <div className="align_center navbar">
+    <motion.nav
+      className="align_center navbar"
+      initial={{ opacity: 0, y: -38 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 1, ease: "easeInOut" }}
+    >
       <div className="align_center">
         <h1 className="navbar_heading">Cartwish</h1>
         <form className="align_center navbar_form" onSubmit={handleSubmit}>
@@ -145,12 +156,12 @@ const Navbar = () => {
             <LinkWithIcon title="My Orders" link="/myorders" emoji={order} />
             <LinkWithIcon title="Logout" link="/logout" emoji={lock} />
             <NavLink to="/cart" className="align_center">
-              Cart <p className="align_center cart_counts">{cart.length}</p>
+              Cart <p className="align_center cart_counts">{cartArray.length}</p>
             </NavLink>
           </>
         )}
       </div>
-    </div>
+    </motion.nav>
   );
 };
 

@@ -34,6 +34,8 @@ const SingleProductPage = () => {
       {isLoading && <Loader />}
       {product && (
         <>
+          <title>{"Cartwish - " + product.title}</title>
+          <meta name="description" content={product.description} />
           <div className="align_center">
             <div className="single_product_thumbnails">
               {product.images.map((image, index) => (
