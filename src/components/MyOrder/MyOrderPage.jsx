@@ -4,7 +4,11 @@ import useData from "../../hooks/useData";
 import Loader from "../Common/Loader";
 
 const MyOrderPage = () => {
-  const { data: orders, error, isLoading } = useData("/order");
+  const {
+    data: orders,
+    error,
+    isLoading,
+  } = useData("/order", null, ["myorders"], 1 * 60 * 1000);
 
   const getProductString = (order) => {
     const productStringArr = order.products.map(
@@ -17,7 +21,7 @@ const MyOrderPage = () => {
   return (
     <section className="align_center myorder_page">
       {isLoading && <Loader />}
-      {error && <em className="form_error">{error}</em>}
+      {error && <em className="form_error">{error.message}</em>}
       {orders && (
         <Table headings={["Order", "Products", "Total", "Status"]}>
           <tbody>

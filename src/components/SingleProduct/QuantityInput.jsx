@@ -1,3 +1,4 @@
+import { memo } from "react";
 import "./QuantityInput.css";
 
 const QuantityInput = ({
@@ -40,4 +41,4 @@ const QuantityInput = ({
   );
 };
 
-export default QuantityInput;
+export default memo(QuantityInput);

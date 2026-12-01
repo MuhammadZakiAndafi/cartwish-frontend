@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { memo, useContext, useMemo } from "react";
 import { toast } from "react-toastify";
 
 import "./CartPage.css";
@@ -11,23 +11,27 @@ import { checkoutAPI } from "../../Services/orderServices";
 
 const CartPage = () => {
   const user = useContext(UserContext);
-  const { cart, removeFromCart, updateCart, setCart } = useContext(CartContext);
+  const { cart, removeFromCart, updateCart, dispatchCart } =
+    useContext(CartContext);
 
-  let subTotal = 0;
-  cart.forEach((item) => {
-    subTotal += item.product.price * item.quantity;
-  });
+  const subTotal = useMemo(() => {
+    let total = 0;
+    cart.forEach((item) => {
+      total += item.product.price * item.quantity;
+    });
+    return total;
+  }, [cart]);
 
   const checkout = () => {
     const oldCart = [...cart];
-    setCart([]);
+    dispatchCart({ type: "GET_CART", payload: { products: [] } });
     checkoutAPI()
       .then(() => {
         toast.success("Order placed successfully!");
       })
       .catch(() => {
         toast.error("Something went wrong!");
-        setCart(oldCart);
+        dispatchCart({ type: "REVERT_CART", payload: { cart: oldCart } });
       });
   };
 
@@ -96,4 +100,4 @@ const CartPage = () => {
   );
 };
 
-export default CartPage;
+export default memo(CartPage);

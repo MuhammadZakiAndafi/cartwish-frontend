@@ -1,40 +1,31 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import "./ProductsList.css";
 import ProductCard from "./ProductCard";
-import useData from "../../hooks/useData";
+import useProductList from "../../hooks/useProductList";
 import ProductCardSkeleton from "./ProductCardSkeleton";
-// import Pagination from "../Common/Pagination";
+
+const SORT_COMPARATORS = {
+  "price desc": (a, b) => b.price - a.price,
+  "price asc": (a, b) => a.price - b.price,
+  "rate desc": (a, b) => (b.reviews?.rate ?? 0) - (a.reviews?.rate ?? 0),
+  "rate asc": (a, b) => (a.reviews?.rate ?? 0) - (b.reviews?.rate ?? 0),
+};
 
 const ProductsList = () => {
-  const [page, setPage] = useState(1);
+  const [sortBy, setSortBy] = useState("");
   const [search] = useSearchParams();
   const category = search.get("category");
-  const [prevCategory, setPrevCategory] = useState(category);
+  const searchQuery = search.get("search");
 
-  if (category !== prevCategory) {
-    setPrevCategory(category);
-    setPage(1);
-  }
-
-  const { data, error, isLoading } = useData(
-    "/products",
-    {
-      params: {
-        category,
-        perPage: 10,
-        page,
-      },
-    },
-    [category, page],
-  );
+  const { data, error, isFetching, fetchNextPage, hasNextPage } =
+    useProductList({
+      search: searchQuery,
+      category,
+      perPage: 10,
+    });
   const skeletons = [1, 2, 3, 4, 5, 6, 7, 8];
-
-  // const handlePageChange = (page) => {
-  //   const currentParams = Object.fromEntries([...search]);
-  //   setSearch({ ...currentParams, page });
-  // };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -42,24 +33,40 @@ const ProductsList = () => {
         document.documentElement;
       if (
         scrollTop + clientHeight >= scrollHeight - 1 &&
-        !isLoading &&
-        data &&
-        page < data.totalPages
+        !isFetching &&
+        hasNextPage
       ) {
-        setPage((prev) => prev + 1);
+        fetchNextPage();
       }
     };
 
     window.addEventListener("scroll", handleScroll);
 
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [data, isLoading, page]);
+  }, [fetchNextPage, hasNextPage, isFetching]);
+
+  const sortedProducts = useMemo(() => {
+    if (!data?.pages) return [];
+
+    const products = data.pages.flatMap((page) => page.products);
+    const comparator = SORT_COMPARATORS[sortBy];
+
+    if (!comparator) return products;
+
+    return [...products].sort(comparator);
+  }, [data, sortBy]);
 
   return (
     <section className="products_list_section">
       <header className="align_center products_list_header">
         <h2>Products</h2>
-        <select name="sort" id="" className="products_sorting">
+        <select
+          name="sort"
+          id=""
+          className="products_sorting"
+          value={sortBy}
+          onChange={(e) => setSortBy(e.target.value)}
+        >
           <option value="">Relevance</option>
           <option value="price desc">Price HIGH to LOW</option>
           <option value="price asc">Price LOW to HIGH</option>
@@ -69,21 +76,12 @@ const ProductsList = () => {
       </header>
 
       <div className="products_list">
-        {error && <em className="form_error">{error}</em>}
-        {data?.products &&
-          data.products.map((product) => (
-            <ProductCard key={product._id} product={product} />
-          ))}
-        {isLoading && skeletons.map((n) => <ProductCardSkeleton key={n} />)}
+        {error && <em className="form_error">{error.message}</em>}
+        {sortedProducts.map((product) => (
+          <ProductCard key={product._id} product={product} />
+        ))}
+        {isFetching && skeletons.map((n) => <ProductCardSkeleton key={n} />)}
       </div>
-      {/* {data && (
-        <Pagination
-          totalPosts={data.totalProducts}
-          postsPerPage={8}
-          onClick={handlePageChange}
-          currentPage={page}
-        />
-      )} */}
     </section>
   );
 };

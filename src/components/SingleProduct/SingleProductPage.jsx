@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { memo, useContext, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import "./SingleProductPage.css";
@@ -22,11 +22,15 @@ const SingleProductPage = () => {
     setQuantity(1);
   }
 
-  const { data: product, error, isLoading } = useData(`/products/${id}`);
+  const {
+    data: product,
+    error,
+    isLoading,
+  } = useData(`/products/${id}`, null, ["products", id]);
 
   return (
     <section className="align_center single_product">
-      {error && <em className="form_error">{error}</em>}
+      {error && <em className="form_error">{error.message}</em>}
       {isLoading && <Loader />}
       {product && (
         <>
@@ -81,4 +85,4 @@ const SingleProductPage = () => {
   );
 };
 
-export default SingleProductPage;
+export default memo(SingleProductPage);
