@@ -15,7 +15,7 @@ const ProductCard = ({ product }) => {
   return (
     <article className="product_card">
       <div className="product_image">
-        <NavLink to={`${congif.backendURL}/product/${product?._id}`}>
+        <NavLink to={`${config.backendURL}/product/${product?._id}`}>
           <img
             src={`/products/${product?.images[0]}`}
             alt="product image"
